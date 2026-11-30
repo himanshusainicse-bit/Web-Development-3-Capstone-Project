@@ -1,0 +1,265 @@
+{
+  "info": {
+    "_postman_id": "replate-api-collection",
+    "name": "RePlate API",
+    "description": "RePlate – Smart Food Rescue & Redistribution Platform API\nBase URL: http://localhost:5000/api\n\nSet `{{token}}` variable after login.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:5000/api" },
+    { "key": "token",   "value": "" }
+  ],
+  "item": [
+    {
+      "name": "Auth",
+      "item": [
+        {
+          "name": "Register",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/auth/register",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Test Hotel\",\n  \"email\": \"hotel@test.com\",\n  \"password\": \"hotel123\",\n  \"role\": \"donor\",\n  \"businessName\": \"Test Hotel\",\n  \"businessType\": \"hotel\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Login (Admin)",
+          "event": [{
+            "listen": "test",
+            "script": { "exec": ["pm.collectionVariables.set('token', pm.response.json().token);"] }
+          }],
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/auth/login",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"admin@replate.com\",\n  \"password\": \"admin123\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Get Me",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/auth/me",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Donations",
+      "item": [
+        {
+          "name": "Get All Donations",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/donations?status=available&limit=10",
+              "query": [
+                { "key": "status", "value": "available" },
+                { "key": "limit",  "value": "10" }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Get Donation by ID",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/donations/:id",
+            "variable": [{ "key": "id", "value": "DONATION_ID_HERE" }]
+          }
+        },
+        {
+          "name": "Create Donation",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/donations",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                { "key": "foodName",        "value": "Chicken Biryani",    "type": "text" },
+                { "key": "category",        "value": "cooked_meal",        "type": "text" },
+                { "key": "description",     "value": "Freshly cooked",     "type": "text" },
+                { "key": "quantity",        "value": "{\"value\":25,\"unit\":\"portions\"}", "type": "text" },
+                { "key": "servings",        "value": "25",                 "type": "text" },
+                { "key": "preparationTime", "value": "2024-12-20T12:00:00.000Z", "type": "text" },
+                { "key": "expiryTime",      "value": "2024-12-20T18:00:00.000Z", "type": "text" },
+                { "key": "pickupAddress",   "value": "{\"street\":\"15 MG Road\",\"city\":\"Delhi\",\"state\":\"Delhi\",\"pincode\":\"110001\"}", "type": "text" },
+                { "key": "dietaryInfo",     "value": "{\"isVegetarian\":false,\"isHalal\":true}", "type": "text" }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Delete Donation",
+          "request": {
+            "method": "DELETE",
+            "url": "{{baseUrl}}/donations/:id",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "variable": [{ "key": "id", "value": "DONATION_ID_HERE" }]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Requests",
+      "item": [
+        {
+          "name": "Get Requests",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/requests",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }]
+          }
+        },
+        {
+          "name": "Create Request (NGO)",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/requests",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{token}}" },
+              { "key": "Content-Type",  "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"donationId\": \"DONATION_ID_HERE\",\n  \"requestedQuantity\": { \"value\": 10, \"unit\": \"portions\" },\n  \"message\": \"We need this for our community kitchen.\",\n  \"deliveryAddress\": { \"city\": \"Delhi\", \"state\": \"Delhi\", \"pincode\": \"110004\" }\n}"
+            }
+          }
+        },
+        {
+          "name": "Approve Request",
+          "request": {
+            "method": "PATCH",
+            "url": "{{baseUrl}}/requests/:id/approve",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{token}}" },
+              { "key": "Content-Type",  "value": "application/json" }
+            ],
+            "body": { "mode": "raw", "raw": "{\"donorNote\": \"Approved! Please come by 4 PM.\"}" },
+            "variable": [{ "key": "id", "value": "REQUEST_ID_HERE" }]
+          }
+        },
+        {
+          "name": "Reject Request",
+          "request": {
+            "method": "PATCH",
+            "url": "{{baseUrl}}/requests/:id/reject",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{token}}" },
+              { "key": "Content-Type",  "value": "application/json" }
+            ],
+            "body": { "mode": "raw", "raw": "{\"donorNote\": \"Sorry, already claimed.\"}" },
+            "variable": [{ "key": "id", "value": "REQUEST_ID_HERE" }]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Pickups",
+      "item": [
+        {
+          "name": "Get Available Pickups",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/pickups?status=unassigned",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }]
+          }
+        },
+        {
+          "name": "Accept Pickup",
+          "request": {
+            "method": "PATCH",
+            "url": "{{baseUrl}}/pickups/:id/accept",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "variable": [{ "key": "id", "value": "PICKUP_ID_HERE" }]
+          }
+        },
+        {
+          "name": "Start Pickup",
+          "request": {
+            "method": "PATCH",
+            "url": "{{baseUrl}}/pickups/:id/start",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{token}}" },
+              { "key": "Content-Type",  "value": "application/json" }
+            ],
+            "body": { "mode": "raw", "raw": "{}" },
+            "variable": [{ "key": "id", "value": "PICKUP_ID_HERE" }]
+          }
+        },
+        {
+          "name": "Complete Pickup",
+          "request": {
+            "method": "PATCH",
+            "url": "{{baseUrl}}/pickups/:id/complete",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "body": {
+              "mode": "formdata",
+              "formdata": [{ "key": "notes", "value": "Delivered successfully", "type": "text" }]
+            },
+            "variable": [{ "key": "id", "value": "PICKUP_ID_HERE" }]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Admin",
+      "item": [
+        {
+          "name": "Get All Users",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/admin/users",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }]
+          }
+        },
+        {
+          "name": "Verify User",
+          "request": {
+            "method": "PATCH",
+            "url": "{{baseUrl}}/admin/users/:id/verify",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "variable": [{ "key": "id", "value": "USER_ID_HERE" }]
+          }
+        },
+        {
+          "name": "Get Analytics",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/admin/analytics",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Notifications",
+      "item": [
+        {
+          "name": "Get Notifications",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/notifications",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }]
+          }
+        },
+        {
+          "name": "Mark All Read",
+          "request": {
+            "method": "PATCH",
+            "url": "{{baseUrl}}/notifications/read-all",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }]
+          }
+        }
+      ]
+    }
+  ]
+}
